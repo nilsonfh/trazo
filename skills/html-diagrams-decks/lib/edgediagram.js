@@ -1,4 +1,4 @@
-/* EdgeDiagram v1.6.0 — declarative, animated SVG diagrams for single-file HTML pages and decks.
+/* EdgeDiagram v1.6.1 — declarative, animated SVG diagrams for single-file HTML pages and decks.
  *
  *   const d = EdgeDiagram.create(svg, {icons: SPRITE});
  *   d.zone('svc', {x, y, w, h, label: 'SERVICE'});
@@ -7,8 +7,8 @@
  *   const ctl = d.steps([{show: ['api'], caption: '...'}, ...], {onStep});
  *   ctl.next(); ctl.prev(); ctl.go(3);
  *
- * A node without a title but with an icon is drawn as a centred symbol (grid equipment on a
- * one-line; {ghost: true, pad: true} gives it a background and no border). {ghost: true} alone
+ * A node without a title but with an icon is drawn as a centred symbol (equipment on a
+ * schematic; {ghost: true, pad: true} gives it a background and no border). {ghost: true} alone
  * draws nothing and only gives links somewhere to attach. d.text() places a free label.
  * Tones: neutral, accent, add, gap, p3 (a further phase, dashed), ink; {dashed: true} dashes the outline.
  *
@@ -71,7 +71,7 @@
   var still = (function (v, m) { if (v == null && m) v = m[1] == null ? true : +m[1];
     return v == null || v === false ? null : v === true ? 'end' : +v; })(global.TRAZO_STATIC, /[?&]static(?:=(\d+))?(?:&|$)/.exec(global.location ? global.location.search : ''));
   var reduce = still != null || (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var UID = 0, REG = [], ISSUES = {}, VERSION = '1.6.0', FIRED = 3.6;   // a fired transition's width
+  var UID = 0, REG = [], ISSUES = {}, VERSION = '1.6.1', FIRED = 3.6;   // a fired transition's width
 
   var CSS = [
     '.ed-root{--_ink:var(--ed-ink,#15201d);--_ink2:var(--ed-ink2,#3f4f4a);--_muted:var(--ed-muted,#5a6963);',
@@ -526,7 +526,7 @@
       // o.ghost: no shape, only a place for links to attach (a source point, a label anchor)
       if (o.pad) el('rect', {'class': 'ed-pad', x: o.x, y: o.y, width: o.w, height: o.h, rx: 6}, g);   // hides the wire behind a symbol
       if (!o.ghost) el('rect', {'class': 'ed-shape', x: o.x, y: o.y, width: o.w, height: o.h, rx: pill ? o.h / 2 : (o.r != null ? o.r : 10)}, g);
-      if (!o.title && o.icon) {   // an icon-only node: a grid symbol on its pad
+      if (!o.title && o.icon) {   // an icon-only node: a symbol on its pad
         var isz = o.iconSize || Math.min(o.w, o.h) - 8;
         el('use', {href: '#i-' + o.icon, x: o.x + (o.w - isz) / 2, y: o.y + (o.h - isz) / 2, width: isz, height: isz, 'class': 'ed-icon'}, g);
         if (o.info) focusable(g, o.label || o.icon, o.info);

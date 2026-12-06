@@ -83,12 +83,12 @@ Each branch is a link named `id + '.' + nodeId` (or its own `id`), for hover, `f
 
 ```js
 d.node('init', {x: 96, y: 24, w: 18, h: 18, shape: 'initial'})
- .node('trusted', {x: 750, y: 110, w: 140, h: 56, shape: 'state', title: 'Trusted', sub: 'runs workloads'})
- .node('svc', {x: 625, y: 40, w: 375, h: 320, shape: 'composite', title: 'In service'});   // before the states it holds
-d.transition('fail', {from: ['trusted', 'bottom'], to: ['untrusted', 'top'], event: 'quote fails', action: 'stop workloads'})
- .transition('heal', {from: ['untrusted', 'top'], to: ['trusted', 'bottom'], event: 'quote ok', guard: '3 in a row'})
- .transition('beat', {from: 'trusted', to: 'trusted', side: 'top', event: 'quote ok', action: 'reset timer'});
-d.steps(d.walk(['init', 'enrol', 'registered', 'quote', 'attested'], captions));
+ .node('active', {x: 750, y: 110, w: 140, h: 56, shape: 'state', title: 'Active', sub: 'boxes ship'})
+ .node('sub', {x: 625, y: 40, w: 375, h: 320, shape: 'composite', title: 'Subscribed'});   // before the states it holds
+d.transition('fail', {from: ['active', 'bottom'], to: ['pastdue', 'top'], event: 'payment fails', action: 'pause boxes'})
+ .transition('heal', {from: ['pastdue', 'top'], to: ['active', 'bottom'], event: 'retry paid', guard: 'within 3 days'})
+ .transition('renew', {from: 'active', to: 'active', side: 'top', event: 'renewal paid', action: 'ship box'});
+d.steps(d.walk(['init', 'signup', 'signedup', 'card', 'verified'], captions));
 ```
 
 Node shapes (`shape`):
@@ -235,11 +235,11 @@ Automatic layout for EdgeDiagram: declare the nodes, links, fans and zones witho
 
 ```js
 var d = EdgeDiagram.create(svg, {icons: window.EDGE_ICONS});
-d.zone('edge', {label: 'EDGE'}).zone('cloud', {label: 'CLOUD'});           // drawn around their nodes
-d.node('gw', {zone: 'edge', icon: 'rtu', title: 'Gateway', sub: 'polls · converts'})   // no x, y, w, h
- .node('ingest', {zone: 'cloud', icon: 'cloud', title: 'Ingest'});
-d.fan('poll', {from: [['meter'], ['relay']], to: ['gw'], arrow: 'end'});   // sides left out
-d.link('up', {from: ['gw'], to: ['ingest'], arrow: 'end', label: 'forward'});
+d.zone('shop', {label: 'SHOP'}).zone('wh', {label: 'WAREHOUSE'});           // drawn around their nodes
+d.node('gw', {zone: 'shop', icon: 'shield', title: 'API gateway', sub: 'checks · routes'})   // no x, y, w, h
+ .node('pick', {zone: 'wh', icon: 'apps', title: 'Fulfilment'});
+d.fan('send', {from: [['web'], ['app']], to: ['gw'], arrow: 'end'});   // sides left out
+d.link('up', {from: ['gw'], to: ['pick'], arrow: 'end', label: 'forward'});
 d.layout({dir: 'LR', bands: true});
 ```
 
@@ -489,12 +489,12 @@ Figures written as a few lines of text, Mermaid-like, drawn by the libraries abo
 <p id="cap"></p>
 <script type="text/trazo" data-target="#f" data-caption="#cap">
 flow LR
-zone FIELD { meter[Meter | Modbus] {icon: meter} relay[Recloser | DNP3] }
-gw[Gateway | polls · converts] {icon: rtu, tone: accent}
-meter, relay -> gw: poll
-gw -> cloud[Ingest]: forward {tone: add}
-step: meter relay | Field devices speak their own protocols.
-step: gw cloud | A gateway polls them and forwards every reading.
+zone CLIENTS { web[Web shop | browser] {icon: desktop} app[Mobile app | iOS · Android] }
+gw[API gateway | checks · routes] {icon: shield, tone: accent}
+web, app -> gw: order
+gw -> wh[Warehouse]: forward {tone: add}
+step: web app | Orders come from two kinds of client.
+step: gw wh | An API gateway checks them and forwards every order.
 </script>
 ```
 
@@ -524,10 +524,10 @@ TB keeps a machine of any length readable: in LR a chain of states becomes a str
 
 | Line | Meaning |
 | --- | --- |
-| `[*] -> Registered` / `Done -> [*]` | The start (a filled dot) and an end (a ringed dot) of the machine, or of the composite state the line is in |
-| `Registered -> Attested: quote [EK valid] / store` | A transition: `event [guard] / action`, each part optional; `-->` dashes it. `A -> A: tick` is a self-transition |
-| `Registered[Registered \| identity issued] {tone: add}` | A state; `Registered: identity issued` gives just the sub. `state X <<choice>>` (or `{shape: choice}`) is a choice diamond |
-| `state InService[In service] {` … `}` | A composite state, drawn as a zone around its states. A transition to it enters at its `[*]` (else its first state), one from it leaves from its end (else its first state). Composites do not nest |
+| `[*] -> SignedUp` / `Done -> [*]` | The start (a filled dot) and an end (a ringed dot) of the machine, or of the composite state the line is in |
+| `SignedUp -> Verified: add card [card valid] / save card` | A transition: `event [guard] / action`, each part optional; `-->` dashes it. `A -> A: tick` is a self-transition |
+| `SignedUp[Signed up \| account created] {tone: add}` | A state; `SignedUp: account created` gives just the sub. `state X <<choice>>` (or `{shape: choice}`) is a choice diamond |
+| `state Subscribed[Subscribed] {` … `}` | A composite state, drawn as a zone around its states. A transition to it enters at its `[*]` (else its first state), one from it leaves from its end (else its first state). Composites do not nest |
 | `step: State \| caption` | The walk: each step names the state reached, by a transition from the state before (`d.walk`); the first is where it starts (`[*]` for the start). `walk: A B C` is the same without captions |
 
 ### `sequence`: EdgeSequence
@@ -640,7 +640,7 @@ A page that is not a deck prints as the browser lays it out; the themes keep eac
 Every figure library describes its figure in words, from its model rather than its pixels, and wires that description to the SVG for screen readers. Nothing is asked of the page; the words come from the titles, subs, `info` texts, labels and captions the figure already has, so meaningful ones make a useful description.
 
 - **The description.** `d.describe()` (on EdgeDiagram, EdgeSequence, EdgeTimeline, EdgeMatrix and EdgeSketch alike) returns it as plain text, a paragraph or a list item per line (`- ` before an item), and brings the figure's description element up to date. The library writes it on its own once the page's script is done, and again after any later call that changes the model.
-  - EdgeDiagram: a summary (parts, zones, links), each zone and what it holds, the parts with their sub and `info`, each link as a sentence (`Gateway sends to Buffer (publish): Readings, every second.`; the arrow, else the packets' direction, says which way; `both` reads `A and B exchange`), a fan as one sentence (`Gateway feeds Buffer and Local HMI`), a state machine's transitions (`From Trusted, on quote fails, to Untrusted (stop workloads).`, a self-transition `In Trusted, on quote ok, it stays in Trusted`), lanes as who does what in order (`Operator: Register device, then Investigate.`), free texts, and the steps' captions. A figure held for EdgeLayout is described from its calls, without laying it out.
+  - EdgeDiagram: a summary (parts, zones, links), each zone and what it holds, the parts with their sub and `info`, each link as a sentence (`API gateway sends to Order queue (publish): Orders, as they come.`; the arrow, else the packets' direction, says which way; `both` reads `A and B exchange`), a fan as one sentence (`API gateway feeds Order queue and Order desk`), a state machine's transitions (`From Active, on payment fails, to Past due (pause boxes).`, a self-transition `In Active, on renewal paid, it stays in Active`), lanes as who does what in order (`Customer: Request return, then Item sent back.`), free texts, and the steps' captions. A figure held for EdgeLayout is described from its calls, without laying it out.
   - EdgeSequence: the actors left to right, the groups, then the numbered messages in order (`3. Database replies to API: ok`), notes, and frames with what they hold (`loop every 200 ms: 6. Worker to Queue: take; 7. ...; end of loop`, an `alt` with its `else` branches), and the steps' captions.
   - EdgeTimeline: the span and today, the phases with their dates and captions, each band's lanes with their bars (dates, progress, planned) and milestones (a `line` one is a gate), the dependencies (`Screens starts after Schema ends.`), and the steps' captions.
   - EdgeMatrix: the size, the cells per state, the row groups, then the gaps (each row with a cell in a `gap` state, which state in which column, and each column's count of gaps), the items of a plane by cell, and the steps' captions. A visually hidden `<table>` after the figure (`div.trazo-table`) holds every cell, with row and column headers, for reading cell by cell; `table: false` leaves it out.
@@ -666,7 +666,7 @@ grep -o 'symbol id=\\"i-[a-z-]*' lib/icons.js | sed 's/.*i-//'
 
 There are 50. They cover:
 
-- **Grid:** recloser, regulator, capacitor, transformer, substation, rtu, pv, meter, ev, fault, cabinet.
+- **Energy:** recloser, regulator, capacitor, transformer, substation, rtu, pv, meter, ev, fault, cabinet.
 - **Compute and platform:** server, desktop, vm, container, wasm, chip, database, broker, cloud, radio, code, apps.
 - **Trust:** lock, key, shield, certificate, verified, policy, manifest.
 - **Operations:** control, gauge, clock, calendar, truck, coin, link, plug, target, safety, home, phone, watch.

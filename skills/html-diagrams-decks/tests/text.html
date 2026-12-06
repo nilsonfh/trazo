@@ -44,30 +44,30 @@ var FLOW = [
   'flow LR',
   '%% a comment',
   '# another',
-  'zone FIELD { meter[Meter | Modbus TCP] relay[Recloser | DNP3] }',
-  'zone EDGE {',
-  '  gw[Gateway | polls · converts] {icon: rtu, tone: accent, info: polls each device, then converts}',
+  'zone CLIENTS { web[Web shop | browser] app[Mobile app | iOS] }',
+  'zone SHOP {',
+  '  gw[API gateway | checks · routes] {icon: shield, tone: accent, info: checks each caller, then routes}',
   '  buf[Buffer]',
   '}',
   'cloud[Ingest] {icon: cloud}',
-  'meter, relay -> gw: poll',
+  'web, app -> gw: order',
   'gw -> buf: queue',
   'buf --> cloud: forward {tone: add}',
   'cloud <-> ops(Operator)',
-  'step: meter relay | Field devices.',
-  'step: gw buf | The edge.',
+  'step: web app | Clients.',
+  'step: gw buf | The shop.',
   'step: cloud ops | The cloud.'
 ].join('\n');
 var fm = EdgeText.parse(FLOW);
 eq(fm.errors, [], 'flow parses');
 eq(fm.kind + ' ' + fm.dir, 'flow LR', 'flow kind and direction');
-eq(fm.nodes.map(function (n) { return n.id + ':' + (n.zone || ''); }), ['meter:zone-field', 'relay:zone-field', 'gw:zone-edge', 'buf:zone-edge', 'cloud:', 'ops:'], 'nodes and zones');
+eq(fm.nodes.map(function (n) { return n.id + ':' + (n.zone || ''); }), ['web:zone-clients', 'app:zone-clients', 'gw:zone-shop', 'buf:zone-shop', 'cloud:', 'ops:'], 'nodes and zones');
 var gw = fm.nodes[2].o;
-eq([gw.title, gw.sub, gw.icon, gw.tone, gw.info], ['Gateway', 'polls · converts', 'rtu', 'accent', 'polls each device, then converts'], 'node title, sub and options');
+eq([gw.title, gw.sub, gw.icon, gw.tone, gw.info], ['API gateway', 'checks · routes', 'shield', 'accent', 'checks each caller, then routes'], 'node title, sub and options');
 eq(fm.nodes[5].o.shape, 'pill', '(text) is a pill');
 eq(fm.links.map(function (l) { return [l.id, l.fan, l.o.arrow || null, !!l.o.dashed, l.o.label || null]; }),
-  [['gw-in', true, 'end', false, 'poll'], ['gw-buf', false, 'end', false, 'queue'], ['buf-cloud', false, 'end', true, 'forward'], ['cloud-ops', false, 'both', false, null]], 'links, fans, arrows and labels');
-eq(fm.steps.map(function (s) { return s.items.join(' ') + '|' + s.caption; }), ['meter relay|Field devices.', 'gw buf|The edge.', 'cloud ops|The cloud.'], 'flow steps');
+  [['gw-in', true, 'end', false, 'order'], ['gw-buf', false, 'end', false, 'queue'], ['buf-cloud', false, 'end', true, 'forward'], ['cloud-ops', false, 'both', false, null]], 'links, fans, arrows and labels');
+eq(fm.steps.map(function (s) { return s.items.join(' ') + '|' + s.caption; }), ['web app|Clients.', 'gw buf|The shop.', 'cloud ops|The cloud.'], 'flow steps');
 var fan2 = EdgeText.parse('flow TB\na -> b, c, d\nx -> y -> z: last');
 eq(fan2.links.map(function (l) { return l.id + ' ' + l.to.join(',') + ' ' + (l.o.label || '-'); }), ['a-out b,c,d -', 'x-y y -', 'y-z z last'], 'a fan out, and a chain labelled at its end');
 
@@ -76,7 +76,7 @@ var fr = EdgeText.render('#flow', FLOW, {onStep: function (k, s) { caps[k] = s.c
 clean(fr, 'flow');
 eq(fr.ctl.count, 3, 'flow step count');
 var fl = fr.steps.map(function (s) { return s.show.join(' ') + (s.flows.length ? ' >' + s.flows.join(' ') : ''); });
-eq(fl, ['', 'zone-edge zone-edge.label gw buf gw-in gw-buf >gw-in gw-buf', 'cloud ops buf-cloud cloud-ops >buf-cloud cloud-ops'],
+eq(fl, ['', 'zone-shop zone-shop.label gw buf gw-in gw-buf >gw-in gw-buf', 'cloud ops buf-cloud cloud-ops >buf-cloud cloud-ops'],
   'a zone shows with its first node, a link with its last end, and its packets run in that step');
 eq(fr.steps[2].stopFlows, ['gw-in', 'gw-buf'], 'and stop in the next');
 fr.ctl.end();
@@ -121,31 +121,31 @@ eq(document.getElementById('seq').getAttribute('aria-label'), 'sequence', 'a giv
 /* ---------- state ---------- */
 var ST = [
   'state LR',
-  '[*] -> Registered',
-  'Registered[Registered | identity issued]',
-  'Registered -> Attested: quote [EK valid] / store PCRs',
-  'Attested -> InService: policy ok',
-  'state InService[In service] {',
-  '  [*] -> Trusted',
-  '  Trusted {tone: add}',
-  '  Trusted -> Untrusted: quote fails / stop work',
-  '  Untrusted -> Trusted: quote ok [3 in a row]',
-  '  Trusted -> Trusted: quote ok',
+  '[*] -> SignedUp',
+  'SignedUp[Signed up | account created]',
+  'SignedUp -> Verified: add card [card valid] / save card',
+  'Verified -> Subscribed: first payment',
+  'state Subscribed[Subscribed] {',
+  '  [*] -> Active',
+  '  Active {tone: add}',
+  '  Active -> PastDue: payment fails / pause',
+  '  PastDue -> Active: retry paid [within 3 days]',
+  '  Active -> Active: renewal paid',
   '}',
-  'Untrusted -> [*]: retire',
-  'step: [*] | Outside the fleet.',
-  'step: Registered | Enrolled.',
-  'step: Attested | Quoted.',
-  'step: InService | Admitted.',
-  'step: Trusted | Trusted.'
+  'PastDue -> [*]: close',
+  'step: [*] | No account.',
+  'step: SignedUp | Signed up.',
+  'step: Verified | Card saved.',
+  'step: Subscribed | Subscribed.',
+  'step: Active | Active.'
 ].join('\n');
 var stm = EdgeText.parse(ST);
 eq(stm.errors, [], 'state parses');
-var reg = stm.transitions.filter(function (t) { return t.from === 'Registered'; })[0];
-eq([reg.o.event, reg.o.guard, reg.o.action], ['quote', 'EK valid', 'store PCRs'], 'event [guard] / action');
-eq(stm.transitions.filter(function (t) { return t.o.event === 'policy ok'; })[0].to, '_start_InService', 'a transition into a composite enters at its start');
-eq(stm.states.filter(function (s) { return s.comp === 'InService'; }).map(function (s) { return s.id; }), ['_start_InService', 'Trusted', 'Untrusted'], 'states in the composite');
-eq(stm.walk, ['_start', '_start-Registered', 'Registered', 'Registered-Attested', 'Attested', 'Attested-InService', '_start_InService', '_start_InService-Trusted', 'Trusted'], 'the walk');
+var reg = stm.transitions.filter(function (t) { return t.from === 'SignedUp'; })[0];
+eq([reg.o.event, reg.o.guard, reg.o.action], ['add card', 'card valid', 'save card'], 'event [guard] / action');
+eq(stm.transitions.filter(function (t) { return t.o.event === 'first payment'; })[0].to, '_start_Subscribed', 'a transition into a composite enters at its start');
+eq(stm.states.filter(function (s) { return s.comp === 'Subscribed'; }).map(function (s) { return s.id; }), ['_start_Subscribed', 'Active', 'PastDue'], 'states in the composite');
+eq(stm.walk, ['_start', '_start-SignedUp', 'SignedUp', 'SignedUp-Verified', 'Verified', 'Verified-Subscribed', '_start_Subscribed', '_start_Subscribed-Active', 'Active'], 'the walk');
 eq(EdgeText.parse('state\nA -> B').dir, 'TB', 'a state machine runs top to bottom by default');
 var str = EdgeText.render('#st', ST);
 clean(str, 'state');
@@ -242,7 +242,7 @@ setTimeout(function () {
   var pre = document.getElementById('from-pre');
   ok(pre && pre.tagName.toLowerCase() === 'svg' && pre.querySelector('.sq-actor') && document.querySelector('pre.trazo').hidden, 'the pre block became an svg in its place');
   ok(EdgeText.auto().length === 2, 'auto renders a block once');
-  if (EdgeText.version !== '1.6.0') bad.push('version');
+  if (EdgeText.version !== '1.6.1') bad.push('version');
   document.getElementById('out').textContent = bad.length ? bad.join(' | ') : 'ok';
 }, 50);
 </script>

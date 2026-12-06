@@ -31,7 +31,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4vw,44px);lin
 
 <div class="wrap">
   <p class="eyebrow">Template · automatic layout</p>
-  <h1>How a field reading reaches the cloud</h1>
+  <h1>How an order reaches the warehouse</h1>
   <div class="body">
     <div>
       <p class="cap" id="cap"></p>
@@ -39,7 +39,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4vw,44px);lin
     </div>
     <!-- no coordinates below: lib/edgelayout.js places the nodes, sizes the zones and fits the viewBox -->
     <a class="skip" href="#controls">Skip the figure</a>
-    <div class="stage"><svg id="auto" viewBox="0 0 1000 560" role="img" aria-label="Field devices are polled by an edge gateway, which publishes each reading to a local HMI and to a buffer; the buffer forwards readings to the cloud, which stores them as time series and raises alarms."></svg></div>
+    <div class="stage"><svg id="auto" viewBox="0 0 1000 560" role="img" aria-label="Orders from the web shop, the mobile app and a partner API go through an API gateway, which puts each order on a queue and on the order desk; the queue forwards orders to the warehouse, which reserves the stock and books the delivery."></svg></div>
   </div>
   <div class="controls" id="controls" tabindex="-1">
     <button type="button" id="prev">Previous</button>
@@ -58,50 +58,50 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4vw,44px);lin
   var d = EdgeDiagram.create(document.getElementById('auto'), {icons: window.EDGE_ICONS});
 
   // zones without x and y are drawn around their nodes; with bands: true each takes its own ranks, in this order
-  d.zone('field', {label: 'FIELD'}).zone('edge', {label: 'EDGE'}).zone('cloud', {label: 'CLOUD'});
+  d.zone('clients', {label: 'CLIENTS'}).zone('shop', {label: 'SHOP'}).zone('wh', {label: 'WAREHOUSE'});
 
   // nodes without x and y: their size comes from their text, their place from the links
-  d.node('meter', {zone: 'field', icon: 'meter', title: 'Meter', sub: 'Modbus TCP',
-      info: 'Reports energy and voltage every second when polled.'})
-   .node('recloser', {zone: 'field', icon: 'recloser', title: 'Recloser', sub: 'DNP3',
-      info: 'Reports its state and fault counters; a change is reported at once.'})
-   .node('pv', {zone: 'field', icon: 'pv', title: 'PV inverter', sub: 'SunSpec',
-      info: 'Reports output power and its set points.'})
-   .node('gw', {zone: 'edge', icon: 'rtu', title: 'Gateway', sub: 'polls · converts', tone: 'accent',
-      info: 'Polls each device in its own protocol and turns every reading into one message format.'})
-   .node('buffer', {zone: 'edge', icon: 'database', title: 'Buffer', sub: 'store and forward', tone: 'add',
-      info: 'Keeps readings while the uplink is down and sends them in order when it returns.'})
-   .node('hmi', {zone: 'edge', icon: 'desktop', title: 'Local HMI', sub: 'works offline',
-      info: 'Shows the site to the crew on site, with or without the uplink.'})
-   .node('ingest', {zone: 'cloud', icon: 'cloud', title: 'Ingest', sub: 'validates · dedups',
-      info: 'Accepts batches from many sites and drops readings it has already seen.'})
-   .node('tsdb', {zone: 'cloud', icon: 'database', title: 'Time series',
-      info: 'Stores every reading by device and time.'})
-   .node('alarms', {zone: 'cloud', icon: 'fault', title: 'Alarms', tone: 'gap',
-      info: 'Raises an alarm when a reading crosses its limit.'});
+  d.node('web', {zone: 'clients', icon: 'desktop', title: 'Web shop', sub: 'browser',
+      info: 'Sends an order when the customer pays at checkout.'})
+   .node('app', {zone: 'clients', icon: 'phone', title: 'Mobile app', sub: 'iOS · Android',
+      info: 'Sends the same orders, and retries them when the phone comes back online.'})
+   .node('partner', {zone: 'clients', icon: 'link', title: 'Partner API', sub: 'marketplaces',
+      info: 'Marketplaces that sell the shop\'s products send their orders here.'})
+   .node('gw', {zone: 'shop', icon: 'shield', title: 'API gateway', sub: 'checks · routes', tone: 'accent',
+      info: 'Checks who is calling, and turns every order into one message format whichever client sent it.'})
+   .node('queue', {zone: 'shop', icon: 'broker', title: 'Order queue', sub: 'store and forward', tone: 'add',
+      info: 'Keeps orders while the warehouse is unreachable and sends them in order when it returns.'})
+   .node('desk', {zone: 'shop', icon: 'desktop', title: 'Order desk', sub: 'customer service',
+      info: 'Shows every new order to the customer service team as it arrives.'})
+   .node('pick', {zone: 'wh', icon: 'apps', title: 'Fulfilment', sub: 'validates · dedups',
+      info: 'Accepts batches of orders and drops any it has already seen.'})
+   .node('stock', {zone: 'wh', icon: 'database', title: 'Stock',
+      info: 'Reserves each item of the order on its shelf.'})
+   .node('ship', {zone: 'wh', icon: 'truck', title: 'Delivery', tone: 'gap',
+      info: 'Books a courier for the parcel and sends the tracking number.'});
 
   // links without sides: each leaves the side that faces the next rank
-  d.fan('poll', {from: [['meter'], ['recloser'], ['pv']], to: ['gw'], arrow: 'end', label: 'poll', flow: {dir: 1}});
-  d.fan('pub', {from: ['gw'], to: ['buffer', 'hmi'], arrow: 'end', label: 'publish', flow: {dir: 1}});
-  d.link('up', {from: ['buffer'], to: ['ingest'], arrow: 'end', tone: 'add', label: 'forward', flow: {dir: 1, tone: 'add'},
-      info: {text: 'Readings leave the site in batches over the uplink.', facts: [['batch', 'up to 1000 readings'], ['every', '5 s']]}});
-  d.fan('fanout', {from: ['ingest'], to: ['tsdb', 'alarms'], arrow: 'end', flow: {dir: 1}});
+  d.fan('send', {from: [['web'], ['app'], ['partner']], to: ['gw'], arrow: 'end', label: 'order', flow: {dir: 1}});
+  d.fan('pub', {from: ['gw'], to: ['queue', 'desk'], arrow: 'end', label: 'publish', flow: {dir: 1}});
+  d.link('up', {from: ['queue'], to: ['pick'], arrow: 'end', tone: 'add', label: 'forward', flow: {dir: 1, tone: 'add'},
+      info: {text: 'Orders leave the shop in batches.', facts: [['batch', 'up to 200 orders'], ['every', '30 s']]}});
+  d.fan('fanout', {from: ['pick'], to: ['stock', 'ship'], arrow: 'end', flow: {dir: 1}});
 
   d.layout({dir: 'LR', bands: true});   // TB is the default; rankSep, nodeSep, zonePad, margin tune the spacing
   d.bindFocus();
 
   var caps = document.getElementById('cap'), dots = document.getElementById('dots');
   var STEPS = [
-    {show: ['field', 'field.label', 'meter', 'recloser', 'pv'],
-     caption: 'Field devices each speak their own protocol.'},
-    {show: ['edge', 'edge.label', 'gw', 'poll'], flows: ['poll'],
-     caption: 'An edge gateway polls them all and turns their readings into one format.'},
-    {show: ['buffer', 'hmi', 'pub'], flows: ['pub'], stopFlows: ['poll'],
-     caption: 'It publishes every reading on site: to a buffer, and to a local HMI that works without the uplink.'},
-    {show: ['cloud', 'cloud.label', 'ingest', 'up'], flows: ['up'], stopFlows: ['pub'],
-     caption: 'The buffer forwards readings to the cloud in batches, and holds them while the uplink is down.'},
-    {show: ['tsdb', 'alarms', 'fanout'], flows: ['fanout'],
-     caption: 'The cloud stores them as time series and raises alarms on them.'}
+    {show: ['clients', 'clients.label', 'web', 'app', 'partner'],
+     caption: 'Orders come from three kinds of client, each in its own format.'},
+    {show: ['shop', 'shop.label', 'gw', 'send'], flows: ['send'],
+     caption: 'An API gateway checks every caller and turns each order into one format.'},
+    {show: ['queue', 'desk', 'pub'], flows: ['pub'], stopFlows: ['send'],
+     caption: 'It publishes every order: to a queue, and to the order desk where customer service sees it.'},
+    {show: ['wh', 'wh.label', 'pick', 'up'], flows: ['up'], stopFlows: ['pub'],
+     caption: 'The queue forwards orders to the warehouse in batches, and holds them while it is unreachable.'},
+    {show: ['stock', 'ship', 'fanout'], flows: ['fanout'],
+     caption: 'The warehouse reserves the stock and books the delivery.'}
   ];
   STEPS.forEach(function () { dots.appendChild(document.createElement('i')); });
   var ctl = d.steps(STEPS, {onStep: function (k, s) {

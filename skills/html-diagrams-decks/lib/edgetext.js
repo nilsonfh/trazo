@@ -1,14 +1,14 @@
-/* EdgeText v1.6.0 — figures written as a few lines of text, drawn by the other libraries.
+/* EdgeText v1.6.1 — figures written as a few lines of text, drawn by the other libraries.
  *
  *   <svg id="f" role="img" aria-label="..."></svg>
  *   <script type="text/trazo" data-target="#f" data-caption="#cap">
  *   flow LR
- *   zone FIELD { meter[Meter | Modbus] relay[Recloser | DNP3] }
- *   gw[Gateway | polls · converts] {icon: rtu, tone: accent}
- *   meter, relay -> gw: poll
- *   gw -> cloud[Ingest]: forward {tone: add}
- *   step: meter relay | Field devices speak their own protocols.
- *   step: gw | A gateway polls them all.
+ *   zone CLIENTS { web[Web shop | browser] app[Mobile app | iOS · Android] }
+ *   gw[API gateway | checks · routes] {icon: shield, tone: accent}
+ *   web, app -> gw: order
+ *   gw -> wh[Warehouse]: forward {tone: add}
+ *   step: web app | Orders come from two kinds of client.
+ *   step: gw | An API gateway checks them all.
  *   </script>
  *
  *   var r = EdgeText.render('#f', source, {caption: '#cap'});   // {kind, model, figure, ctl, errors, check()}
@@ -29,7 +29,7 @@
  */
 (function (global) {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', VERSION = '1.6.0', UID = 0;
+  var NS = 'http://www.w3.org/2000/svg', VERSION = '1.6.1', UID = 0;
   var KINDS = {flow: 'flow', graph: 'flow', flowchart: 'flow', sequence: 'sequence', sequencediagram: 'sequence',
     state: 'state', statediagram: 'state', 'statediagram-v2': 'state', timeline: 'timeline', gantt: 'timeline', matrix: 'matrix'};
   var NEEDS = {flow: ['EdgeDiagram', 'EdgeLayout'], state: ['EdgeDiagram', 'EdgeLayout'], sequence: ['EdgeSequence'],

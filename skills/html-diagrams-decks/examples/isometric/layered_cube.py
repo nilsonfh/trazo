@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Isometric SGAM cube generator: an example of an isometric layered figure (SGAM: Smart Grid Architecture Model).
-The components are a textbook distribution-grid example, mapped onto the SGAM layers, domains and zones.
+"""Isometric layered cube generator: an example of an isometric layered figure.
+The components are an online shop's, mapped onto five architecture layers, its business domains and its zones.
 
-    python3 sgam_cube.py > cube.svg.html     # an <svg id="cube3d"> fragment
+    python3 layered_cube.py > cube.svg.html     # an <svg id="cube3d"> fragment
 
-Needs the icon sprite (lib/icons.js, injected into <defs id="cube-ico">), sgam-cube.css and
-sgam-cube.js from this folder, and a theme from ../../themes (sgam-cube.css maps its own token names
+Needs the icon sprite (lib/icons.js, injected into <defs id="cube-ico">), layered-cube.css and
+layered-cube.js from this folder, and a theme from ../../themes (layered-cube.css maps its own token names
 onto the theme's). See README.md for the projection and the lessons.
 """
 import math, sys
 A=math.radians(22); C=math.cos(A); SN=math.sin(A)
 X0=625; Y0=440; PITCH=240; TH=10
 U=520; V=520
-COLS=[("GENERATION",0,40),("TRANSMISSION",40,80),("DISTRIBUTION",80,400),("DER",400,460),("CUSTOMER PREMISES",460,520)]
-ZONES=["PROCESS","FIELD","STATION","OPERATION","ENTERPRISE · MARKET"]
+COLS=[("CUSTOMERS",0,40),("STOREFRONT",40,80),("ORDERS",80,400),("PAYMENTS",400,460),("FULFILMENT",460,520)]
+ZONES=["DEVICES","EDGE","SERVICES","OPERATION","ENTERPRISE"]
 def yf(L): return Y0+PITCH*L
 def P3(u,v,L,hh=0): return (X0+(u-v)*C, yf(L)-(u+v)*SN-hh)
 def poly(pts): return " ".join(f"{x:.1f},{y:.1f}" for x,y in pts)
@@ -35,7 +35,7 @@ for L in range(4,-1,-1):
     for v in (104,208,312,416):
         a=P3(0,v,L);b=P3(U,v,L); o.append(f'<line class="p3-grid" x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}"/>')
     o.append('</g>')
-# operating cell prism: dist col, field+station rows, function..component
+# the highlighted prism: the orders column, edge and services rows, function down to component
 for L in (1,4): o.append('<polygon class="p3-oc" points="%s"/>'%poly(quad(80,400,104,312,L)))
 for u in (80,400):
     for v in (104,312):
@@ -43,22 +43,22 @@ for u in (80,400):
 
 # components: key,L,u,v,stack,fam,dash,icon,title,sub,side,tooltip
 T=[
-("op",0,230,468,"mkt","n",0,"coin","Market operator","tariffs · settlement","R","Business plane, enterprise/market zone: the market operator and the rules it settles by."),
-("dms",1,190,364,"ops","p",0,"chip","Distribution management","state estimation · switching","R","Function plane, operation zone: the distribution management system: state estimation, switching orders, outage management."),
-("apps",1,110,208,"plat","a",0,"apps","Edge applications","volt-var · fault location","R","Function plane, field and station zones: applications that run close to the equipment, such as volt-var control and fault location."),
-("model",2,190,364,"ops","p",0,"database","Network model","CIM · IEC 61968/61970","R","Information plane, operation zone: the network model, exchanged in the Common Information Model."),
-("mkt",2,230,468,"mkt","n",0,"apps","Market data","bids · schedules","R","Information plane, enterprise/market zone: bids, schedules and settlement data."),
-("dm",2,110,208,"plat","a",1,"certificate","Device data models","IEC 61850 · DNP3 points","R","Information plane, field and station zones: the data models of the devices, IEC 61850 logical nodes and DNP3 points."),
-("bus",3,110,208,"plat","a",1,"broker","Station bus","GOOSE · MMS","R","Communication plane, field and station zones: the station bus that carries IEC 61850 GOOSE and MMS."),
-("wan",3,190,364,"ops","p",0,"radio","Wide-area network","fibre · cellular · private LTE","R","Communication plane, operation zone: the wide-area network back to the control centre."),
-("assets",4,110,52,"ctx","n",0,"recloser","Primary equipment","recloser · regulator","R","Component plane, process zone, Distribution domain: the primary equipment: reclosers, regulators, capacitor banks."),
-("der",4,430,52,"ctx","n",0,"pv","DER","pv · storage","R","Component plane, process zone, DER domain: distributed energy resources, PV and storage."),
-("ctl",4,110,156,"plat","a",0,"cabinet","Pole-top controller","beside the recloser","R","Component plane, field zone: the controller mounted beside the recloser."),
-("rtu",4,270,156,"plat","a",0,"rtu","RTU","telemetry · control","R","Component plane, field zone: the remote terminal unit that reports telemetry and takes control commands."),
-("gw",4,110,260,"plat","a",0,"substation","Substation gateway","concentrates the bays","R","Component plane, station zone: the gateway that concentrates the bays of a substation."),
-("ied",4,310,260,"plat","a",0,"vm","Protection IED","physical or virtual","R","Component plane, station zone: protection relays, physical or virtualised on a station server."),
-("opc",4,190,364,"ops","p",0,"server","Control centre","SCADA · DMS servers","R","Component plane, operation zone: the control centre, where SCADA and the DMS run."),
-("cat",4,230,468,"mkt","n",1,"container","Market platform","settlement","R","Component plane, enterprise/market zone: the platform behind the market."),
+("op",0,230,468,"mkt","n",0,"coin","Finance","pricing · settlement","R","Business plane, enterprise zone: finance, which sets the prices and settles with the payment providers."),
+("dms",1,190,364,"ops","p",0,"chip","Order management","routing · cancellations","R","Function plane, operation zone: order management: which warehouse ships an order, cancellations, holds."),
+("apps",1,110,208,"plat","a",0,"apps","Checkout logic","cart · pricing rules","R","Function plane, edge and services zones: the cart, the pricing rules and the checkout steps."),
+("model",2,190,364,"ops","p",0,"database","Order data model","orders · items · customers","R","Information plane, operation zone: the order data model that every service shares."),
+("mkt",2,230,468,"mkt","n",0,"apps","Sales data","revenue · forecasts","R","Information plane, enterprise zone: revenue, margins and forecasts."),
+("dm",2,110,208,"plat","a",1,"certificate","API schemas","OpenAPI · events","R","Information plane, edge and services zones: the schemas of the APIs and of the events."),
+("bus",3,110,208,"plat","a",1,"broker","Event bus","order events","R","Communication plane, edge and services zones: the event bus that carries every order event."),
+("wan",3,190,364,"ops","p",0,"radio","Private network","links between sites","R","Communication plane, operation zone: the private links between the warehouses and the operations centre."),
+("assets",4,110,52,"ctx","n",0,"phone","Customer devices","browser · app","R","Component plane, devices zone, orders domain: the browsers and phones customers buy from."),
+("der",4,430,52,"ctx","n",0,"coin","Card terminals","in-store tills","R","Component plane, devices zone, payments domain: card terminals at the shop's own counters."),
+("ctl",4,110,156,"plat","a",0,"cloud","CDN nodes","near the customer","R","Component plane, edge zone: CDN nodes that serve pages and photos close to the customer."),
+("rtu",4,270,156,"plat","a",0,"shield","API gateway","checks · routes","R","Component plane, edge zone: the gateway that checks every caller and routes each request."),
+("gw",4,110,260,"plat","a",0,"container","Order service","containers","R","Component plane, services zone: the order service, run as containers."),
+("ied",4,310,260,"plat","a",0,"vm","Pricing service","VM or container","R","Component plane, services zone: the pricing service, on a virtual machine or in a container."),
+("opc",4,190,364,"ops","p",0,"server","Operations centre","monitoring · support","R","Component plane, operation zone: the operations centre, where the shop is watched and supported."),
+("cat",4,230,468,"mkt","n",1,"container","ERP","finance · stock","R","Component plane, enterprise zone: the ERP behind finance and stock."),
 ]
 TS=17  # tile half-size (world)
 TH_T=11 # tile height
@@ -117,10 +117,10 @@ for L in (4,):
         x,y=P3(0,i*104+52,L); o.append(f'<text class="z-lab" x="{x-12:.1f}" y="{y+4:.1f}" text-anchor="end">{nm}</text>')
 ly=yf(4)+110
 lx=60
-o.append(f'<line class="p3-oc" x1="{lx}" y1="{ly}" x2="{lx+32}" y2="{ly}"/><text class="oc-lab" x="{lx+42}" y="{ly+4}">THE DASHED PRISM · FIELD AND STATION ZONES, FUNCTION DOWN TO COMPONENT</text>')
-o.append(f'<rect class="band" x="{lx}" y="{ly+16}" width="12" height="12" rx="3" style="opacity:.35"/><text class="plat-lab" x="{lx+20}" y="{ly+26}">THE EDGE STACK · COMPONENT AND COMMUNICATION IN FIELD AND STATION</text>')
-o.append(f'<rect class="p3-slice" x="{lx}" y="{ly+40}" width="12" height="12" rx="3" style="opacity:.5"/><text class="d-lab" x="{lx+20}" y="{ly+50}">THE DISTRIBUTION DOMAIN · WHERE MOST COMPONENTS SIT</text>')
+o.append(f'<line class="p3-oc" x1="{lx}" y1="{ly}" x2="{lx+32}" y2="{ly}"/><text class="oc-lab" x="{lx+42}" y="{ly+4}">THE DASHED PRISM · EDGE AND SERVICES ZONES, FUNCTION DOWN TO COMPONENT</text>')
+o.append(f'<rect class="band" x="{lx}" y="{ly+16}" width="12" height="12" rx="3" style="opacity:.35"/><text class="plat-lab" x="{lx+20}" y="{ly+26}">THE SHOP PLATFORM · COMPONENT AND COMMUNICATION IN EDGE AND SERVICES</text>')
+o.append(f'<rect class="p3-slice" x="{lx}" y="{ly+40}" width="12" height="12" rx="3" style="opacity:.5"/><text class="d-lab" x="{lx+20}" y="{ly+50}">THE ORDERS DOMAIN · WHERE MOST COMPONENTS SIT</text>')
 H=ly+70
 svg="\n    ".join(o)
-aria=("The SGAM cube drawn as isometric slabs: five layer planes, each a square with the domains along one floor axis and the zones along the other; every component is a block on its cell with its icon on top.")
+aria=("An online shop\'s architecture drawn as isometric slabs: five layer planes, each a square with the domains along one floor axis and the zones along the other; every component is a block on its cell with its icon on top.")
 sys.stdout.write(f'<svg id="cube3d" viewBox="0 0 1230 {H:.0f}" role="img" aria-label="{aria}">\n    <defs id="cube-ico"></defs>\n    {svg}\n  </svg>\n')

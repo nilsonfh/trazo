@@ -130,6 +130,6 @@ else {
 var e = EdgeText.render(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), 'timeline\naxis 2027-01 .. 2027-03 month\ntask A 3d after Nope');
 if (!e.errors || !e.errors.length || e.errors[0].message.indexOf('no bar, milestone or task named Nope') < 0) bad.push('text: an unknown after: ' + JSON.stringify(e.errors));
 
-if (EdgeTimeline.version !== '1.6.0') bad.push('version');
+if (EdgeTimeline.version !== '1.6.1') bad.push('version');
 document.getElementById('out').textContent = bad.length ? bad.join(' | ') : 'ok';
 </script>

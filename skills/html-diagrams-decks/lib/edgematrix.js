@@ -1,4 +1,4 @@
-/* EdgeMatrix v1.6.0 — matrices, coverage maps and planes for single-file HTML pages and decks.
+/* EdgeMatrix v1.6.1 — matrices, coverage maps and planes for single-file HTML pages and decks.
  *
  *   var m = EdgeMatrix.create(svg, {status: document.getElementById('info')});
  *   m.colGroup('io', {label: 'INPUTS'}).col('c1', {label: 'Sensor feed', group: 'io'});
@@ -16,7 +16,7 @@
  * top. The viewBox follows the content: cells are sized from their marks and headers, and a large
  * matrix (over 60 rows or 900 cells) is drawn compact, so it never needs to scroll inside the SVG.
  *
- * Plane mode ({mode: 'plane'}, axes {x, y}) is for SGAM-like grids: wide cells that hold small
+ * Plane mode ({mode: 'plane'}, axes {x, y}) is for planes of two classifications (domains by zones): wide cells that hold small
  * boxes with icons (m.item), labelled axes with arrows, headers that wrap.
  *
  * Hovering a cell or moving to it with the arrow keys (the figure is focusable) highlights its row
@@ -38,7 +38,7 @@
  */
 (function (global) {
   'use strict';
-  var NS = 'http://www.w3.org/2000/svg', VERSION = '1.6.0', UID = 0;
+  var NS = 'http://www.w3.org/2000/svg', VERSION = '1.6.1', UID = 0;
   var reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var TONES = {neutral: ['ink2', 'surface'], accent: ['accent', 'accent-soft'], add: ['add', 'add-soft'], gap: ['gap', 'gap-soft'],
                bad: ['bad', 'bad-soft'], p3: ['p3', 'p3-soft'], muted: ['muted', 'layer'], ink: ['ink', 'layer']};

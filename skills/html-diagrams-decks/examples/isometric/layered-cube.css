@@ -1,4 +1,4 @@
-/* SGAM isometric cube: classes used by sgam_cube.py */
+/* Isometric layered cube: classes used by layered_cube.py */
 /* The cube's own names for the theme tokens, so any theme in ../../themes fits it. */
 #cube3d,.focusbar{--surface:var(--card);--rule2:var(--rule);--amber:var(--warn);--amber-line:var(--ed-gap);--amber-soft:var(--warn-soft);--accent-ink:var(--accent)}
 /* 3-D cube */

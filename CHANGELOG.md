@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.1 (2026-12-05)
+
+Every example in a neutral domain: the templates, the reference, the tests and the isometric kit no longer draw an energy grid. No API changes.
+
+- `templates/auto.html` and `templates/text.html`: how an order reaches the warehouse (web shop, mobile app, partner API, API gateway, order queue, fulfilment) in place of field devices polled by a gateway; the text figures' state machine is a subscription and their matrix covers a shop's checkout and refunds.
+- `templates/state.html`: a subscription's lifecycle (signed up, verified, active, past due, suspended) in place of a node's.
+- `templates/swimlane.html`: returning an item across customer, shop, courier and warehouse, in place of a device's onboarding.
+- `templates/matrix.html`: the coverage matrix tests an online shop (checkout, payments, delivery), and the plane places its parts by domain and zone.
+- `examples/isometric/`: `layered_cube.py` (with `layered-cube.css` and `layered-cube.js`) draws an online shop's architecture as a cube of five layers, in place of `sgam_cube.py`.
+- `references/api.md`, `SKILL.md`, `README.md`, `references/conventions.md` and the libraries' header comments use the same examples; the icon list calls the grid symbols "Energy".
+- `README.md`: a gallery of nine templates at their last step (automatic layout, sequence, roadmap, state machine, swimlanes, drill-down, coverage matrix, plane, hand-drawn figure), two of them in the dark theme, in `assets/gallery-*.png`.
+
 ## 1.6.0 (2026-11-26)
 
 Plans that work out their own dates: give EdgeTimeline's bars a duration and what they wait for, and it places them, in working days, with the critical path.

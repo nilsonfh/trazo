@@ -63,9 +63,9 @@ var GRAPHS = {
      .link('i', {from: ['enrich'], to: ['index'], arrow: 'end'});
   }},
   hub: {build: function (d) {
-    d.node('c4', {title: 'Historian'}).node('p2', {title: 'Relay'}).node('c1', {title: 'Alarms'})
+    d.node('c4', {title: 'Historian'}).node('p2', {title: 'Badge'}).node('c1', {title: 'Alarms'})
      .node('broker', {icon: 'broker', title: 'Broker', tone: 'accent', w: 200})
-     .node('c3', {title: 'Dashboard'}).node('p1', {title: 'Meter'}).node('c2', {title: 'Analytics'}).node('p3', {title: 'Sensor'});
+     .node('c3', {title: 'Dashboard'}).node('p1', {title: 'Scale'}).node('c2', {title: 'Analytics'}).node('p3', {title: 'Sensor'});
     d.link('l1', {from: ['p3'], to: ['broker'], arrow: 'end'})
      .link('l2', {from: ['p1'], to: ['broker'], arrow: 'end'})
      .link('l3', {from: ['p2'], to: ['broker'], arrow: 'end'});
@@ -75,20 +75,20 @@ var GRAPHS = {
     d.zone('cloud', {label: 'CLOUD'}).zone('edge', {label: 'EDGE'}).zone('field', {label: 'FIELD'});
     d.node('camera', {icon: 'watch', title: 'Camera', zone: 'field'})
      .node('portal', {icon: 'desktop', title: 'Portal', zone: 'cloud'})
-     .node('meter', {icon: 'meter', title: 'Meter', zone: 'field'})
+     .node('scale', {icon: 'gauge', title: 'Scale', zone: 'field'})
      .node('agent', {icon: 'container', title: 'Agent', zone: 'edge'})
      .node('registry', {icon: 'manifest', title: 'Registry', zone: 'cloud'})
-     .node('gateway', {icon: 'rtu', title: 'Gateway', zone: 'edge', tone: 'accent'})
-     .node('relay', {icon: 'recloser', title: 'Relay', zone: 'field'})
+     .node('gateway', {icon: 'link', title: 'Gateway', zone: 'edge', tone: 'accent'})
+     .node('badge', {icon: 'lock', title: 'Badge', zone: 'field'})
      .node('analytics', {icon: 'gauge', title: 'Analytics', zone: 'cloud'})
      .node('broker', {icon: 'broker', title: 'Broker', zone: 'edge'})
      .node('sensor', {icon: 'radio', title: 'Sensor', zone: 'field'});
     d.link('a1', {from: ['portal'], to: ['gateway'], arrow: 'end'})
      .link('a2', {from: ['registry'], to: ['agent'], arrow: 'end'})
      .link('a3', {from: ['broker'], to: ['analytics'], arrow: 'end'})
-     .link('b1', {from: ['gateway'], to: ['relay'], arrow: 'end'})
+     .link('b1', {from: ['gateway'], to: ['badge'], arrow: 'end'})
      .link('b2', {from: ['agent'], to: ['camera'], arrow: 'end'})
-     .link('b3', {from: ['meter'], to: ['broker'], arrow: 'end'})
+     .link('b3', {from: ['scale'], to: ['broker'], arrow: 'end'})
      .link('b4', {from: ['sensor'], to: ['broker'], arrow: 'end'})
      .link('b5', {from: ['gateway'], to: ['broker'], arrow: 'end'});
   }},
@@ -96,7 +96,7 @@ var GRAPHS = {
     d.zone('a', {label: 'SITE A'}).zone('b', {label: 'SITE B'});
     d.node('ctl', {title: 'Controller', tone: 'accent'});
     ['a', 'b'].forEach(function (z) {
-      d.node(z + 'gw', {title: 'Gateway ' + z.toUpperCase(), zone: z}).node(z + 'm1', {title: 'Meter 1', zone: z}).node(z + 'm2', {title: 'Meter 2', zone: z});
+      d.node(z + 'gw', {title: 'Gateway ' + z.toUpperCase(), zone: z}).node(z + 'm1', {title: 'Scale 1', zone: z}).node(z + 'm2', {title: 'Scale 2', zone: z});
       d.link(z + 'l', {from: ['ctl'], to: [z + 'gw'], arrow: 'end'});
       d.fan(z + 'f', {from: [z + 'gw'], to: [z + 'm1', z + 'm2'], arrow: 'end'});
     });

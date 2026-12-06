@@ -1,12 +1,12 @@
 # Isometric layered figure (example kit)
 
-An isometric drawing of the SGAM cube (the Smart Grid Architecture Model of CEN-CENELEC-ETSI): five layer planes stacked vertically, with one block per component and its icon projected onto the block's top. The components are a textbook distribution-grid example: primary equipment, RTU and controllers, station bus, network model, DMS, market. This kit does not use `edgediagram.js`. Reach for it only when a layered figure really needs depth, because a flat layered SVG reads better on phones.
+An isometric drawing of a layered architecture cube: five layer planes (business, function, information, communication, component) stacked vertically, each with the domains along one floor axis and the zones along the other, and one block per component with its icon projected onto the block's top. The components are an online shop's: customer devices, CDN and API gateway, order and pricing services, event bus, order data model, ERP. This kit does not use `edgediagram.js`. Reach for it only when a layered figure really needs depth, because a flat layered SVG reads better on phones.
 
 | File | What it is |
 | --- | --- |
-| `sgam_cube.py` | The generator. It prints an `<svg id="cube3d">` fragment containing five layer slabs, a highlighted column, the components as blocks with their icons, upright labels and stack verticals. Run `python3 sgam_cube.py > cube.svg.html`. |
-| `sgam-cube.css` | The classes the fragment uses: slabs, tiles, badges, stack focus, and motion behind `prefers-reduced-motion`. Its colours come from any theme in `themes/`. |
-| `sgam-cube.js` | Injects the icon sprite (`lib/icons.js`) into `<defs id="cube-ico">`. It also wires a "follow a stack" bar (`.focusbar` buttons with `data-f`) and starts the entrance animation when the figure scrolls into view. |
+| `layered_cube.py` | The generator. It prints an `<svg id="cube3d">` fragment containing five layer slabs, a highlighted column, the components as blocks with their icons, upright labels and stack verticals. Run `python3 layered_cube.py > cube.svg.html`. |
+| `layered-cube.css` | The classes the fragment uses: slabs, tiles, badges, stack focus, and motion behind `prefers-reduced-motion`. Its colours come from any theme in `themes/`. |
+| `layered-cube.js` | Injects the icon sprite (`lib/icons.js`) into `<defs id="cube-ico">`. It also wires a "follow a stack" bar (`.focusbar` buttons with `data-f`) and starts the entrance animation when the figure scrolls into view. |
 
 ## What was learned
 

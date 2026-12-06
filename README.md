@@ -8,7 +8,7 @@ Trazo is an agent skill for Claude Code and GitHub Copilot, installed as `html-d
 - **EdgeLayout** places an EdgeDiagram graph by itself: declare nodes, links, fans and zones without coordinates and it ranks them, orders them to cross as little as possible, lines up chains so their wires run straight, and draws each zone around its nodes.
 - **EdgeSequence** draws sequence diagrams: actors, numbered messages and replies, activation bars, notes and `alt`/`loop` frames, one message per step with a packet travelling along it.
 - **EdgeTimeline** draws timelines and Gantt-style roadmaps: a time axis in dates or abstract units, lanes in bands, bars with progress, milestones, phases, and dependencies at right angles, one phase per step.
-- **EdgeMatrix** draws matrices and coverage maps: rows and columns with groups, cells in a state from a legend, marks, totals, a compact mode for 160 × 40, and SGAM-like planes with small boxes in the cells.
+- **EdgeMatrix** draws matrices and coverage maps: rows and columns with groups, cells in a state from a legend, marks, totals, a compact mode for 160 × 40, and planes of two classifications (domains by zones) with small boxes in the cells.
 - **EdgeSketch** draws figures laid out by hand on a grid, such as layered stacks and left-to-right platform views. Its boxes fit their text, and its check works on any SVG.
 - **EdgeDeck** runs 1600×900 slide decks with per-slide steps, speaker's notes in a presenter view on a second screen, and a PDF of one 16:9 page per slide.
 - **Three themes** share one token contract, each in light and dark, with a contrast checker, and **any DESIGN.md** (a brand's colours and faces) becomes a fourth with one command.
@@ -18,6 +18,32 @@ Trazo is an agent skill for Claude Code and GitHub Copilot, installed as `html-d
 *The example deck, `examples/ci-canary-deck.html`, at the last step of its first slide. Each step adds a part of the pipeline; hover any stage for its numbers.*
 
 No build step and no dependencies beyond Python 3 for the tools, a headless Chromium for screenshots and checks, and GSAP from a CDN for animation (optional).
+
+## Gallery
+
+Each figure below is one of the templates in `skills/html-diagrams-decks/templates/`, shown at its last step. Copy one, replace the content, and run the check.
+
+<table>
+<tr>
+<td width="50%"><img src="assets/gallery-auto.png" alt="templates/auto.html: an order goes from the web shop, the mobile app and a partner API through an API gateway to the order queue and the warehouse, placed by EdgeLayout without coordinates"><br><b>Automatic layout</b> (<code>auto.html</code>): EdgeLayout ranks the nodes, fans the links and draws each zone around its nodes.</td>
+<td width="50%"><img src="assets/gallery-sequence.png" alt="templates/sequence.html in the dark theme: a browser posts an order, the API validates and enqueues it, and a worker writes batches to the database in a loop"><br><b>Sequence diagram</b> (<code>sequence.html</code>, dark theme): numbered messages, replies, activation bars, a note and a <code>loop</code> frame.</td>
+</tr>
+<tr>
+<td><img src="assets/gallery-timeline.png" alt="templates/timeline.html: a customer portal roadmap over 2027 with design, build and launch phases, bars with progress, dependencies and milestones"><br><b>Roadmap</b> (<code>timeline.html</code>): phases, lanes in bands, progress, dependencies and a today line.</td>
+<td><img src="assets/gallery-state.png" alt="templates/state.html: the life of a subscription, from signed up and verified to active, past due and suspended, with a composite state and a choice"><br><b>State machine</b> (<code>state.html</code>): events, guards and actions, a composite state and a choice; the ring follows the current state.</td>
+</tr>
+<tr>
+<td><img src="assets/gallery-swimlane.png" alt="templates/swimlane.html: returning an item, in lanes for the customer, the shop, the courier and the warehouse, with a decision and a refused branch"><br><b>Swimlanes</b> (<code>swimlane.html</code>): one lane per actor, each step one hand-off further.</td>
+<td><img src="assets/gallery-drill.png" alt="templates/drill.html: an online order as four blocks, customer, order service, warehouse and delivery, two of which open into their own diagram"><br><b>Drill-down</b> (<code>drill.html</code>): blocks marked ⊕ open into what they are made of.</td>
+</tr>
+<tr>
+<td><img src="assets/gallery-matrix.png" alt="templates/matrix.html: which test campaign covers which requirement, checkout, payments and delivery against test suite, staging and production, with totals"><br><b>Coverage matrix</b> (<code>matrix.html</code>): grouped rows and columns, cell states from a legend, totals and a filter for gaps.</td>
+<td><img src="assets/gallery-plane.png" alt="templates/matrix.html, plane mode in the dark theme: the parts of an online shop placed by domain and zone"><br><b>Plane</b> (<code>matrix.html</code>, dark theme): two classifications, domains by zones, with small boxes in the cells.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="assets/gallery-sketch.png" alt="templates/sketch.html: a message platform left to right, producers, a platform of ingress, schema check, topics and access rules, and consumers"><br><b>Hand-drawn figure</b> (<code>sketch.html</code>): EdgeSketch on a grid, boxes that fit their text and arrows from edge to edge.</td>
+</tr>
+</table>
 
 ## Install
 
@@ -148,6 +174,6 @@ The visual test renders every `templates/*.html` in light and dark, frozen at it
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The icons were drawn for this library and are under the same license. The grid symbols follow the usual IEC schematic conventions.
+MIT, see [LICENSE](LICENSE). The icons were drawn for this library and are under the same license. The energy symbols follow the usual IEC schematic conventions.
 
 Neither GSAP nor the fonts are included. Pages load GSAP from cdnjs, under its own license (see [gsap.com](https://gsap.com)), and the fonts from Google Fonts, under the SIL Open Font License.

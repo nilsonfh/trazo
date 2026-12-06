@@ -67,7 +67,7 @@ class ToDrawio(unittest.TestCase):
         self.assertEqual(len(edges), 13)
         self.assertTrue(all(c.get("source") and c.get("target") for c in edges), "every transition attached at both ends")
         self.assertTrue(any(c.get("source") == c.get("target") for c in edges), "the self-transition")
-        self.assertIn("quote [EK valid] / store PCRs", [c.get("value") for c in cells])
+        self.assertIn("add card [card valid] / save card", [c.get("value") for c in cells])
 
     def test_lanes_become_swimlanes_and_events_ellipses(self):
         r, out = self.export(os.path.join(self.dir, "swimlane.html"), "ob")
@@ -76,8 +76,8 @@ class ToDrawio(unittest.TestCase):
         lanes = [c for c in cells if (c.get("style") or "").startswith("swimlane;")]
         self.assertEqual(len(lanes), 4)
         self.assertTrue(all("horizontal=0" in c.get("style") for c in lanes), "titles in a head on the left")
-        self.assertIn("Operator", lanes[0].get("value"))
-        self.assertNotIn("Operator", [c.get("value") for c in cells if c not in lanes], "the title is the lane's, not a loose text")
+        self.assertIn("Customer", lanes[0].get("value"))
+        self.assertNotIn("Customer", [c.get("value") for c in cells if c not in lanes], "the title is the lane's, not a loose text")
         self.assertEqual(len([c for c in cells if (c.get("style") or "").startswith("ellipse;") and c.get("vertex") == "1"]), 3, "the start event and the two end events")
         self.assertTrue(any((c.get("style") or "").startswith("rhombus;") for c in cells), "the decision")
         edges = [c for c in cells if c.get("edge") == "1"]
@@ -89,10 +89,10 @@ class ToDrawio(unittest.TestCase):
         self.assertIn("kind edge", r.stdout)
         cells = self.cells(out)
         attached = [c for c in cells if c.get("edge") == "1" and c.get("source") and c.get("target")]
-        self.assertEqual(len(attached), 8, "three poll branches, two publish branches, forward, two fan-out branches")
+        self.assertEqual(len(attached), 8, "three order branches, two publish branches, forward, two fan-out branches")
         values = [c.get("value") or "" for c in cells]
-        self.assertIn("Gateway", values)
-        self.assertTrue(any(">FIELD<" in v for v in values) and any(">CLOUD<" in v for v in values), "the zones' labels")
+        self.assertIn("API gateway", values)
+        self.assertTrue(any(">CLIENTS<" in v for v in values) and any(">WAREHOUSE<" in v for v in values), "the zones' labels")
 
     def test_figures_written_as_text_export_like_their_library(self):
         r, out = self.export(os.path.join(self.dir, "text.html"), "t-flow")
@@ -100,10 +100,10 @@ class ToDrawio(unittest.TestCase):
         self.assertIn("kind edge", r.stdout)
         cells = self.cells(out)
         attached = [c for c in cells if c.get("edge") == "1" and c.get("source") and c.get("target")]
-        self.assertEqual(len(attached), 6, "two poll branches, gateway to buffer, forward, two fan-out branches")
+        self.assertEqual(len(attached), 6, "two order branches, gateway to queue, forward, two fan-out branches")
         r, out = self.export(os.path.join(self.dir, "text.html"), "t-state")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(any((c.get("value") or "").find("Quarantined") >= 0 for c in self.cells(out)))
+        self.assertTrue(any((c.get("value") or "").find("Suspended") >= 0 for c in self.cells(out)))
         r, out = self.export(os.path.join(self.dir, "text.html"), "t-seq")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("kind svg", r.stdout)
@@ -142,8 +142,8 @@ class ToDrawio(unittest.TestCase):
         cells = self.cells(out)
         styles = [c.get("style") or "" for c in cells]
         values = [c.get("value") or "" for c in cells]
-        self.assertIn("Rolling update", values)
-        self.assertTrue(any("UPDATES" in v for v in values), "the row group labels")
+        self.assertIn("Sale-day load", values)
+        self.assertTrue(any("CHECKOUT" in v for v in values), "the row group labels")
         self.assertTrue(any("rotation=-90" in s for s in styles), "the turned column headers")
         self.assertGreaterEqual(values.count(""), 154, "a box per cell")
         r, out = self.export(os.path.join(self.dir, "matrix.html"), "plane")

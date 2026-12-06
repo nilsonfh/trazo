@@ -1,4 +1,4 @@
-<title>Edge Node Lifecycle</title>
+<title>Subscription Lifecycle</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../themes/engineering.css">
 <style>
@@ -33,14 +33,14 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4vw,44px);lin
 
 <div class="wrap">
   <p class="eyebrow">Template · state machine</p>
-  <h1>The life of an edge node, from enrolment to quarantine</h1>
+  <h1>The life of a subscription, from sign-up to suspension</h1>
   <div class="body">
     <div>
       <p class="cap" id="cap"></p>
-      <p class="hint">Each step fires one transition: the ring shows the state the node is in. Hover a state for details. Arrow keys step.</p>
+      <p class="hint">Each step fires one transition: the ring shows the state the subscription is in. Hover a state for details. Arrow keys step.</p>
     </div>
     <a class="skip" href="#controls">Skip the figure</a>
-    <div class="stage"><svg id="lc" viewBox="0 0 1020 560" role="img" aria-label="An edge node is registered, attested and then trusted while its quotes hold; a failed quote makes it untrusted, three failures quarantine it, and a reimaged node is attested again only if its measurements match the golden values."></svg></div>
+    <div class="stage"><svg id="lc" viewBox="0 0 1020 560" role="img" aria-label="A customer signs up, adds a card and is then active while each monthly renewal is paid; a failed payment makes the subscription past due, three failures suspend it, and a suspended customer who adds a new card is verified again only if the card can be charged."></svg></div>
   </div>
   <div class="controls" id="controls" tabindex="-1">
     <button type="button" id="prev">Previous</button>
@@ -57,53 +57,53 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4vw,44px);lin
   var d = EdgeDiagram.create(document.getElementById('lc'));
 
   d.node('init', {x: 96, y: 24, w: 18, h: 18, shape: 'initial', label: 'start'})
-   .node('registered', {x: 30, y: 110, w: 150, h: 56, shape: 'state', title: 'Registered', sub: 'identity issued',
-      info: 'The hub knows the node by its serial and its endorsement key, but has not yet seen a quote.'})
-   .node('attested', {x: 380, y: 110, w: 150, h: 56, shape: 'state', title: 'Attested', sub: 'golden PCRs stored',
-      info: {text: 'The first TPM quote matched the expected boot chain; its PCR values become the golden ones.', facts: [['PCRs', '0, 2, 4, 7'], ['quote', 'every 2 s']]}})
-   .node('operating', {x: 625, y: 40, w: 375, h: 320, shape: 'composite', title: 'In service',
-      info: 'Admitted to the fleet: placement may schedule work on the node while it is trusted.'})
-   .node('enter', {x: 655, y: 129, w: 18, h: 18, shape: 'initial', label: 'in service'})
-   .node('trusted', {x: 750, y: 110, w: 140, h: 56, shape: 'state', tone: 'add', title: 'Trusted', sub: 'runs workloads',
-      info: 'Every quote matches; the node carries the tag attestation:ok and placement may use it.'})
-   .node('untrusted', {x: 750, y: 266, w: 140, h: 56, shape: 'state', tone: 'gap', title: 'Untrusted', sub: 'workloads stopped',
-      info: 'A quote failed. The node keeps running but holds no work until three quotes in a row pass.'})
-   .node('quarantined', {x: 750, y: 460, w: 140, h: 56, shape: 'state', tone: 'gap', title: 'Quarantined', sub: 'network isolated',
-      info: 'Isolated to the management VLAN: it can be reimaged or decommissioned, nothing else.'})
-   .node('recovered', {x: 380, y: 460, w: 150, h: 56, shape: 'state', title: 'Recovered', sub: 'reimaged',
-      info: 'Reimaged from a signed image; it must prove its new measurements before it is trusted again.'})
-   .node('check', {x: 439, y: 314, w: 32, h: 32, shape: 'choice', label: 'golden values match?'})
-   .node('done', {x: 955, y: 476, w: 24, h: 24, shape: 'final', label: 'decommissioned'});
+   .node('signedup', {x: 30, y: 110, w: 150, h: 56, shape: 'state', title: 'Signed up', sub: 'account created',
+      info: 'The shop knows the customer by their email, but has no way to charge them yet.'})
+   .node('verified', {x: 380, y: 110, w: 150, h: 56, shape: 'state', title: 'Verified', sub: 'card on file',
+      info: {text: 'A small authorisation on the card went through; the card is kept for the renewals.', facts: [['plan', 'monthly box'], ['renews', 'on the 1st']]}})
+   .node('subscribed', {x: 625, y: 40, w: 375, h: 320, shape: 'composite', title: 'Subscribed',
+      info: 'The customer is on the plan: a box is packed for them every month while they pay.'})
+   .node('enter', {x: 655, y: 129, w: 18, h: 18, shape: 'initial', label: 'subscribed'})
+   .node('active', {x: 750, y: 110, w: 140, h: 56, shape: 'state', tone: 'add', title: 'Active', sub: 'boxes ship',
+      info: 'Every renewal is paid; the warehouse packs a box for the customer each month.'})
+   .node('pastdue', {x: 750, y: 266, w: 140, h: 56, shape: 'state', tone: 'gap', title: 'Past due', sub: 'deliveries paused',
+      info: 'A renewal failed. The account stays open but no box ships until a retry is paid.'})
+   .node('suspended', {x: 750, y: 460, w: 140, h: 56, shape: 'state', tone: 'gap', title: 'Suspended', sub: 'account locked',
+      info: 'The customer can sign in only to update their card or close the account.'})
+   .node('reactivated', {x: 380, y: 460, w: 150, h: 56, shape: 'state', title: 'Reactivated', sub: 'new card added',
+      info: 'The customer added a new card; it must be charged before the subscription is active again.'})
+   .node('check', {x: 439, y: 314, w: 32, h: 32, shape: 'choice', label: 'card charged?'})
+   .node('done', {x: 955, y: 476, w: 24, h: 24, shape: 'final', label: 'closed'});
 
-  d.transition('enrol', {from: ['init', 'bottom'], to: ['registered', 'top'], event: 'enrol', action: 'issue identity'})
-   .transition('quote', {from: ['registered', 'right'], to: ['attested', 'left'], event: 'quote', guard: 'EK valid', action: 'store PCRs'})
-   .transition('admit', {from: ['attested', 'right'], to: ['operating', 'left'], event: 'policy ok'})
-   .transition('start', {from: ['enter', 'right'], to: ['trusted', 'left']})
-   .transition('beat', {from: 'trusted', to: 'trusted', side: 'top', event: 'quote ok', action: 'reset timer'})
-   .transition('fail', {from: ['trusted', 'bottom'], to: ['untrusted', 'top'], event: 'quote fails', action: 'stop workloads'})
-   .transition('heal', {from: ['untrusted', 'top'], to: ['trusted', 'bottom'], event: 'quote ok', guard: '3 in a row', action: 'retag'})
-   .transition('timeout', {from: ['untrusted', 'bottom'], to: ['quarantined', 'top'], event: 'timeout', guard: '3 failures', action: 'isolate'})
-   .transition('reimage', {from: ['quarantined', 'left'], to: ['recovered', 'right'], event: 'reimage', action: 're-enrol'})
-   .transition('verify', {from: ['recovered', 'top'], to: ['check', 'bottom'], event: 'quote'})
-   .transition('match', {from: ['check', 'top'], to: ['attested', 'bottom'], guard: 'PCRs match golden'})
-   .transition('reset', {from: ['check', 'left'], to: ['registered', 'bottom'], guard: 'else', action: 're-register'})
-   .transition('retire', {from: ['quarantined', 'right'], to: ['done', 'left'], event: 'retire'});
+  d.transition('signup', {from: ['init', 'bottom'], to: ['signedup', 'top'], event: 'sign up', action: 'create account'})
+   .transition('card', {from: ['signedup', 'right'], to: ['verified', 'left'], event: 'add card', guard: 'card valid', action: 'save card'})
+   .transition('subscribe', {from: ['verified', 'right'], to: ['subscribed', 'left'], event: 'first payment'})
+   .transition('start', {from: ['enter', 'right'], to: ['active', 'left']})
+   .transition('renew', {from: 'active', to: 'active', side: 'top', event: 'renewal paid', action: 'ship box'})
+   .transition('fail', {from: ['active', 'bottom'], to: ['pastdue', 'top'], event: 'payment fails', action: 'pause boxes'})
+   .transition('heal', {from: ['pastdue', 'top'], to: ['active', 'bottom'], event: 'retry paid', action: 'resume'})
+   .transition('timeout', {from: ['pastdue', 'bottom'], to: ['suspended', 'top'], event: 'timeout', guard: '3 failures', action: 'lock'})
+   .transition('newcard', {from: ['suspended', 'left'], to: ['reactivated', 'right'], event: 'new card', action: 'unlock'})
+   .transition('charge', {from: ['reactivated', 'top'], to: ['check', 'bottom'], event: 'charge'})
+   .transition('match', {from: ['check', 'top'], to: ['verified', 'bottom'], guard: 'charge ok'})
+   .transition('reset', {from: ['check', 'left'], to: ['signedup', 'bottom'], guard: 'else', action: 'remove card'})
+   .transition('close', {from: ['suspended', 'right'], to: ['done', 'left'], event: 'close'});
 
   d.bindFocus();
 
-  var STEPS = d.walk(['init', 'enrol', 'registered', 'quote', 'attested', 'admit', 'operating', 'start', 'trusted', 'beat', 'trusted',
-    'fail', 'untrusted', 'timeout', 'quarantined', 'reimage', 'recovered', 'verify', 'check', 'match', 'attested'], [
-    'A new node starts outside the fleet.',
-    'It enrols: the hub issues it an identity bound to its TPM endorsement key.',
-    'Its first quote checks out, and its PCR values are stored as the golden ones.',
-    'Policy admits it to service.',
-    'Inside, it starts trusted: placement may schedule work on it.',
-    'Every 2 s a good quote resets the timer; the node stays trusted.',
-    'A quote fails (PCR 7 changed): the node is untrusted and its workloads stop.',
-    'Three failures in a row: it is quarantined on the management network.',
-    'An operator reimages it from a signed image.',
-    'It quotes again, and the hub compares the new values with the golden ones.',
-    'They match, so it is attested again. Had they not, it would start over as registered.'
+  var STEPS = d.walk(['init', 'signup', 'signedup', 'card', 'verified', 'subscribe', 'subscribed', 'start', 'active', 'renew', 'active',
+    'fail', 'pastdue', 'timeout', 'suspended', 'newcard', 'reactivated', 'charge', 'check', 'match', 'verified'], [
+    'A visitor starts without an account.',
+    'They sign up: the shop creates an account for their email.',
+    'They add a card; a small authorisation goes through and the card is saved.',
+    'The first payment subscribes them to the monthly box.',
+    'Inside, the subscription starts active: a box ships this month.',
+    'Each month a paid renewal ships another box; the subscription stays active.',
+    'A renewal fails (the card expired): the subscription is past due and deliveries pause.',
+    'Three failed retries: the account is suspended.',
+    'The customer comes back and adds a new card.',
+    'The shop tries to charge the new card.',
+    'The charge goes through, so the card is verified again. Had it failed, the account would start over as signed up.'
   ]);
   var caps = document.getElementById('cap'), dots = document.getElementById('dots');
   STEPS.forEach(function () { dots.appendChild(document.createElement('i')); });

@@ -88,9 +88,9 @@ try {
 
   /* a plane */
   var p = EdgeMatrix.create(document.getElementById('pl'), {mode: 'plane', icons: window.EDGE_ICONS, axes: {x: 'DOMAINS', y: 'ZONES'}});
-  p.cols([{id: 'd1', label: 'Distribution'}, {id: 'd2', label: 'Customer premises'}]).rows([{id: 'z1', label: 'Station'}, {id: 'z2', label: 'Field'}]);
-  p.item('a', {row: 'z1', col: 'd1', icon: 'substation', label: 'Substation', info: 'steps down'})
-   .item('b', {row: 'z1', col: 'd1', icon: 'rtu', label: 'RTU'}).item('c', {row: 'z2', col: 'd2', icon: 'meter'});
+  p.cols([{id: 'd1', label: 'Orders'}, {id: 'd2', label: 'Customer devices'}]).rows([{id: 'z1', label: 'Services'}, {id: 'z2', label: 'Edge'}]);
+  p.item('a', {row: 'z1', col: 'd1', icon: 'database', label: 'Order store', info: 'keeps orders'})
+   .item('b', {row: 'z1', col: 'd1', icon: 'server', label: 'API'}).item('c', {row: 'z2', col: 'd2', icon: 'phone'});
   p.render();
   var P = document.getElementById('pl');
   if (P.querySelectorAll('.em-item').length !== 3) bad.push('plane: 3 items');
@@ -116,7 +116,7 @@ try {
   if (kc.length) bad.push('clip leaves nothing to report: ' + kc.join(' / '));
   if (document.querySelector('#clip text.em-h').textContent.slice(-1) !== '…') bad.push('a clipped header ends with an ellipsis');
   try { k.cells({x: 'Q'}); bad.push('an unknown key throws'); } catch (e) {}
-  if (EdgeMatrix.version !== '1.6.0') bad.push('version');
+  if (EdgeMatrix.version !== '1.6.1') bad.push('version');
 } catch (e) { bad.push('threw: ' + (e && e.stack || e)); }
 document.getElementById('out').textContent = bad.length ? bad.join(' | ') : 'ok';
 </script>
